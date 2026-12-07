@@ -25,7 +25,7 @@ Sistem manajemen tugas (Task Management) berbasis RESTful API yang dibangun deng
 - Clone & Dependencies
 
 ```bash
-git clone https://github.com/rizkikosasih/backend-task-management.git nama-folder
+git clone https://github.com/rizkikosasih/laravel-task-management.git nama-folder
 
 cd nama-folder
 
