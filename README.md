@@ -6,7 +6,7 @@ Sistem manajemen tugas (Task Management) berbasis RESTful API yang dibangun deng
 
 ---
 
-## Tech Stack
+## Tumpukan Teknologi
 
 - **Framework**: Laravel 12
 - **Database**: SQLite (Lokal & Testing), MySQL (Produksi & Docker)
@@ -20,9 +20,9 @@ Sistem manajemen tugas (Task Management) berbasis RESTful API yang dibangun deng
 
 ---
 
-## Installation & Setup
+## Instalasi dan Konfigurasi
 
-- Clone & Dependencies
+- Kloning dan Dependensi
 
 ```bash
 git clone https://github.com/rizkikosasih/laravel-task-management.git nama-folder
@@ -32,7 +32,7 @@ cd nama-folder
 composer run setup:local
 ```
 
-- Environment & Keys
+- Konfigurasi Lingkungan dan Kunci Aplikasi
 
 ```bash
 cp .env.example .env
@@ -40,19 +40,19 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-- Database & Security Seeder
+- Basis Data dan Seeder
 
 ```bash
 php artisan migrate --seed
 ```
 
-- IDE Optimization (Optional)
+- Helper IDE (Opsional)
 
 ```bash
 php artisan ide-helper:generate php artisan ide-helper:meta
 ```
 
-- Run Application
+- Menjalankan Aplikasi
 
 ```bash
 composer dev
@@ -65,7 +65,7 @@ php artisan serve --port=8101
 php artisan queue:listen --queue=notifications,default --tries=3 --backoff=10,60,300
 ```
 
-- Run Automated Tests
+- Menjalankan Pengujian Otomatis
 
 ```bash
 php artisan test
@@ -75,7 +75,7 @@ php artisan test
 
 ## Fitur Utama
 
-### 1. Authentication, Profile & Password
+### 1. Autentikasi, Profil, dan Kata Sandi
 
 Endpoint:
 
@@ -96,7 +96,7 @@ Fungsi:
 - melihat dan memodifikasi profil user (`name`, `avatar_url` eksternal `https://` atau unggah berkas `avatar`)
 - mengganti kata sandi lokal atau menyetel kata sandi awal bagi akun murni `OAuth2` sekaligus mencabut sesi perangkat lain
 
-### 1.1 Admin User Management
+### 1.1 Manajemen Pengguna Admin
 
 Endpoint (khusus peran `admin`):
 
@@ -114,7 +114,7 @@ Fungsi:
 
 ---
 
-### 2. RBAC System
+### 2. Sistem RBAC
 
 Role:
 
@@ -143,28 +143,28 @@ manage users
 
 ---
 
-#### **Matrix Otorisasi & Kontrol Akses (RBAC & ABAC)**
+#### Matriks Otorisasi dan Kontrol Akses (RBAC dan ABAC)
 
 Sistem ini menerapkan kombinasi **Role-Based Access Control (RBAC)** untuk izin fitur secara global dan **Attribute-Based Access Control (ABAC)** untuk validasi kepemilikan data (Ownership).
 
 | **Resource** | **Action**        | **Admin** | **Member** | **Penjelasan Logic**                                                       |
 | ------------ | ----------------- | --------- | ---------- | -------------------------------------------------------------------------- |
-| **Project**  | **Create**        | ✅        | ❌         | Semua Admin bisa buat Project.                                             |
-|              | **View Detail**   | ✅        | ✅         | Admin bebas lihat. Member harus terlibat (punya task) di Project tersebut. |
-|              | **Update/Delete** | ✅\*      | ❌         | \*Hanya Admin pembuat Project (**Owner**).                                 |
-| **Task**     | **View List**     | ✅        | ✅         | Admin bebas lihat semua. Member hanya lihat task yang di-assign ke dia.    |
-|              | **View Detail**   | ✅        | ✅         | Admin bebas lihat semua. Member hanya bisa lihat task miliknya.            |
-|              | **Create**        | ✅\*      | ❌         | \*Hanya Admin pembuat Project (**Owner**).                                 |
-|              | **Update Detail** | ✅\*      | ❌         | \*Hanya Admin pembuat Project (**Owner**).                                 |
-|              | **Update Status** | ✅\*      | ✅         | \*Admin Owner ATAU Member yang di-assign ke task tersebut.                 |
-|              | **Delete**        | ✅\*      | ❌         | \*Hanya Admin pembuat Project (**Owner**).                                 |
-| **Comment**  | **View List**     | ✅        | ✅         | Terbuka bagi siapa saja yang punya akses ke Task tersebut.                 |
-|              | **Create**        | ✅        | ✅         | Admin/Member yang terlibat di Task boleh kasih komentar.                   |
-|              | **Delete**        | ✅\*      | ✅\*       | \*Hanya pemilik komentar (**Owner**) yang boleh hapus komennya.            |
+| **Project**  | **Create**        | Diizinkan | Ditolak    | Semua Admin bisa buat Project.                                             |
+|              | **View Detail**   | Diizinkan | Diizinkan  | Admin bebas lihat. Member harus terlibat (punya task) di Project tersebut. |
+|              | **Update/Delete** | Diizinkan\* | Ditolak  | \*Hanya Admin pembuat Project (**Owner**).                                 |
+| **Task**     | **View List**     | Diizinkan | Diizinkan  | Admin bebas lihat semua. Member hanya lihat task yang di-assign ke dia.    |
+|              | **View Detail**   | Diizinkan | Diizinkan  | Admin bebas lihat semua. Member hanya bisa lihat task miliknya.            |
+|              | **Create**        | Diizinkan\* | Ditolak  | \*Hanya Admin pembuat Project (**Owner**).                                 |
+|              | **Update Detail** | Diizinkan\* | Ditolak  | \*Hanya Admin pembuat Project (**Owner**).                                 |
+|              | **Update Status** | Diizinkan\* | Diizinkan | \*Admin Owner ATAU Member yang di-assign ke task tersebut.                |
+|              | **Delete**        | Diizinkan\* | Ditolak  | \*Hanya Admin pembuat Project (**Owner**).                                 |
+| **Comment**  | **View List**     | Diizinkan | Diizinkan  | Terbuka bagi siapa saja yang punya akses ke Task tersebut.                 |
+|              | **Create**        | Diizinkan | Diizinkan  | Admin/Member yang terlibat di Task boleh kasih komentar.                   |
+|              | **Delete**        | Diizinkan\* | Diizinkan\* | \*Hanya pemilik komentar (**Owner**) yang boleh hapus komennya.         |
 
 ---
 
-### 3. Project Management
+### 3. Manajemen Proyek
 
 Endpoint:
 
@@ -190,7 +190,7 @@ deleted_at
 
 ---
 
-### 4. Task Management
+### 4. Manajemen Tugas
 
 Endpoint:
 
@@ -228,7 +228,7 @@ done
 
 ---
 
-### 5. Comment System
+### 5. Sistem Komentar
 
 Endpoint:
 
@@ -252,7 +252,7 @@ deleted_at
 
 ---
 
-### 6. Pagination & Filtering
+### 6. Paginasi dan Penyaringan
 
 Contoh:
 
@@ -263,7 +263,7 @@ GET /api/tasks?status=todo&project_id=1&assigned_to=1&search=test&page=1&per_pag
 
 ---
 
-### 7. Technical Excellence
+### 7. Karakteristik Teknis
 
 - **Domain Service Pattern**: Memusatkan logika bisnis pada kelas service konkret yang berinteraksi langsung dengan model Eloquent tanpa lapisan abstraksi berlebih.
 - **Policy-Driven Authorization**: Menggunakan Laravel Policy secara menyeluruh untuk menangani otorisasi granular (RBAC dan ABAC).
@@ -275,7 +275,7 @@ GET /api/tasks?status=todo&project_id=1&assigned_to=1&search=test&page=1&per_pag
 ## Dokumentasi Arsitektur & Spesifikasi
 
 - [Product Requirement Document (PRD)](PRD.md)
-- [Master Architecture Decision Records (ADR)](docs/DECISION_LOG.md)
+- [Architecture Decision Records (ADR)](docs/adr/)
 - [Entity Relationship Diagram & Skema Database](docs/database/ERD.md)
 - [Standarisasi API & Penanganan Galat](docs/api/STANDARDIZATION.md)
 - [Kontrak API Endpoint](docs/api/contracts/)

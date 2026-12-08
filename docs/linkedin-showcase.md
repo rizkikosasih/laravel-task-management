@@ -8,7 +8,7 @@ Dokumen ini berisi materi siap pakai untuk publikasi portofolio atau postingan L
 
 - **Judul Proyek**: Task Management API — RESTful API dengan RBAC & ABAC (Laravel 12)
 - **Kategori Proyek**: Backend Development / API Design
-- **URL Repositori**: `https://github.com/rizkikosasih/backend-task-management`
+- **URL Repositori**: `https://github.com/rizkikosasih/laravel-task-management`
 - **Keahlian Terkait (Skills)**:
   - Laravel Framework (v12)
   - RESTful API Design
@@ -40,7 +40,7 @@ Fitur utama:
 Stack Teknologi: Laravel 12, MySQL, Laravel Sanctum, Spatie Laravel Permission, Prettier (PHP & Blade formatting), Laravel IDE Helper.
 
 Lihat Repositori & Dokumentasi Lengkap:
-[LINK GITHUB TASK MANAGEMENT API]
+https://github.com/rizkikosasih/laravel-task-management
 
 #Laravel #API #BackendDevelopment #RBAC #SoftwareArchitecture #PHP
 ```
