@@ -1,6 +1,6 @@
 # Entity Relationship Diagram (ERD) & Skema Basis Data
 
-Dokumen arsitektur data, relasi entitas, dan kamus skema tabel untuk repositori backend-task-management.  
+Dokumen arsitektur data, relasi entitas, dan kamus skema tabel untuk repositori laravel-task-management.  
 
 ---
 

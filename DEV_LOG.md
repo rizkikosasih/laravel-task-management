@@ -5,6 +5,16 @@ Format: Tanggal - Pengembang - Ringkasan Aktivitas Teknis
 
 ---
 
+## 2026-12-08
+
+### Penyelarasan Identitas Repositori & Tata Kelola Dokumentasi
+
+- **Identitas Paket & Dokumen:** Menyelaraskan nama paket pada `composer.json` serta sinkronisasi `content-hash` pada `composer.lock`, dan menyelaraskan rujukan nama repositori pada `docs/database/ERD.md` serta `docs/linkedin-showcase.md` menjadi `laravel-task-management`.
+- **Tata Kelola Agen & ADR:** Mengganti `.agents/AGENTS.MD` menjadi `.agents/AGENTS.md` yang mewarisi aturan global `AGENTS-GLOBAL.md`, menghapus `.agents/workflows/INSTRUCTION.MD` dan `CHANGELOG.md` (beserta entri pada `.gitattributes`), serta memigrasikan delapan catatan keputusan arsitektur dari `docs/DECISION_LOG.md` ke `docs/adr/adr-001-*.md` hingga `adr-008-*.md`.
+- **Penyeragaman README:** Menyelaraskan tajuk seksi dan tautan ADR pada `README.md` ke Bahasa Indonesia baku serta mengganti penanda emoji pada matriks kontrol akses.
+
+---
+
 ## 2026-12-01
 
 ### Implementasi Modul Admin User Management & Self-Service Profile/Password
