@@ -44,14 +44,14 @@ class SocialAuthControllerTest extends TestCase
         // Mock redirect response
         $redirectMock = Mockery::mock(RedirectResponse::class);
         $redirectMock->shouldReceive('getTargetUrl')
-            ->andReturn("https://accounts.google.com/o/oauth2/v2/auth?client_id=google-id&redirect_uri=http://localhost:8000/api/oauth/{$provider}/callback");
+            ->andReturn("https://accounts.google.com/o/oauth2/v2/auth?client_id=google-id&redirect_uri=http://localhost:8101/api/v1/oauth/{$provider}/callback");
         $providerMock->shouldReceive('redirect')->andReturn($redirectMock);
 
         Socialite::shouldReceive('driver')->with($provider)->andReturn($providerMock);
     }
 
     /**
-     * Test GET /api/oauth/{provider}/redirect returns the redirect URL.
+     * Test GET /api/v1/oauth/{provider}/redirect returns the redirect URL.
      */
     public function test_oauth_redirect_returns_url_successfully(): void
     {
@@ -71,11 +71,11 @@ class SocialAuthControllerTest extends TestCase
     }
 
     /**
-     * Test GET /api/oauth/{provider}/redirect rejects invalid providers.
+     * Test GET /api/v1/oauth/{provider}/redirect rejects invalid providers.
      */
     public function test_oauth_redirect_rejects_invalid_provider(): void
     {
-        $response = $this->getJson('/api/oauth/facebook/redirect');
+        $response = $this->getJson('/api/v1/oauth/facebook/redirect');
 
         $response->assertStatus(404); // Route constraints restrict provider to google|github, so it will 404
     }
@@ -154,7 +154,7 @@ class SocialAuthControllerTest extends TestCase
     }
 
     /**
-     * Test manually linking a provider via POST /api/oauth/{provider}/link.
+     * Test manually linking a provider via POST /api/v1/oauth/{provider}/link.
      */
     public function test_authenticated_user_can_link_provider_manually(): void
     {
