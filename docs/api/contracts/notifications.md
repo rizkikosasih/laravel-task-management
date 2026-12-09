@@ -9,8 +9,8 @@ Menangani pengambilan daftar notifikasi penugasan tugas milik pengguna aktif men
 Mengambil riwayat notifikasi pengguna terotentikasi secara terurut dari waktu pembuatan terbaru (`created_at DESC, id DESC`) beserta jumlah notifikasi belum terbaca (`unread_count`).
 
 - **Metode:** `GET`
-- **Rute:** `/api/notifications`
-- **Autentikasi:** Ya (`auth:sanctum`)
+- **Rute:** `/api/v1/notifications`
+- **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Rate Limiter:** `api-reads` (120 permintaan per menit)
 - **Parameter Kueri:**
   - `unread_only` (boolean, opsional, default: `false`)
@@ -63,8 +63,8 @@ Mengambil riwayat notifikasi pengguna terotentikasi secara terurut dari waktu pe
 Menandai satu entitas notifikasi milik pengguna terotentikasi sebagai sudah dibaca (`read_at` diisi stempel waktu saat ini).
 
 - **Metode:** `PATCH`
-- **Rute:** `/api/notifications/{notification}/read`
-- **Autentikasi:** Ya (`auth:sanctum`)
+- **Rute:** `/api/v1/notifications/{notification}/read`
+- **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Rate Limiter:** `api-mutations` (60 permintaan per menit)
 - **Validasi Parameter Path:** `{notification}` wajib berbentuk UUID valid; selain UUID atau tidak ditemukan mengembalikan `404 Not Found`.
 - **Otorisasi ABAC (Anti-IDOR):** Hanya pemilik notifikasi (`notification.notifiable_id === user.id`) yang berhak mengakses; akses ke notifikasi milik pengguna lain ditolak dengan `403 Forbidden`.
@@ -107,8 +107,8 @@ Menandai satu entitas notifikasi milik pengguna terotentikasi sebagai sudah diba
 Menandai seluruh notifikasi belum terbaca milik pengguna terotentikasi sebagai sudah dibaca dalam satu kueri terisolasi.
 
 - **Metode:** `PATCH`
-- **Rute:** `/api/notifications/read-all`
-- **Autentikasi:** Ya (`auth:sanctum`)
+- **Rute:** `/api/v1/notifications/read-all`
+- **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Rate Limiter:** `api-mutations` (60 permintaan per menit)
 
 ### Respon Sukses (200 OK)

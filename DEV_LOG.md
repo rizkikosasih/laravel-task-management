@@ -5,6 +5,18 @@ Format: Tanggal - Pengembang - Ringkasan Aktivitas Teknis
 
 ---
 
+## 2026-12-10
+
+### Peningkatan Dependensi Composer, Versioning URI `/api/v1`, dan Standardisasi Git Hooks
+
+- **Resolusi Kerentanan Dependensi:** Memperbarui seluruh paket pada `composer.lock` beserta dependensi transitifnya sehingga seluruh 82 advisory pada 13 paket runtime terselesaikan (`composer audit` melaporkan 0 advisory) dengan tetap kompatibel pada PHP 8.3.
+- **Versioning URI `/api/v1` & OpenAPI Scramble:** Menetapkan `apiPrefix: 'api/v1'` pada `bootstrap/app.php` sambil mempertahankan penangkapan galat `$request->is('api/*')`, menambahkan `config/scramble.php` (`api_path: 'api/v1'`, `info.version: env('API_VERSION', '1.0.0')`), menyelaraskan `GOOGLE_REDIRECT_URI` dan `GITHUB_REDIRECT_URI` pada `.env.example` serta `.env.docker`, memperluas pengujian dengan `tests/Feature/ApiVersioningTest.php` untuk penolakan HTTP `404` pada rute tanpa versi dan verifikasi rute `/api/v1/*`, serta menyelaraskan jalur pada `AdminUserManagementTest`, `ProfilePasswordTest`, `SocialAuthControllerTest`, dan `tests/api/*.http`.
+- **Standardisasi Git Hooks Lintas Platform:** Menambahkan `.githooks/pre-commit` untuk memeriksa gaya kode PHP yang di-stage memakai `vendor/bin/pint --test` secara *fail-closed*, menyelaraskan `.githooks/post-merge`, `.githooks/post-rewrite`, dan `.githooks/sync-local.sh` ke POSIX `sh` dengan resolusi `git rev-parse --show-toplevel` serta pemeriksaan `command -v composer` dan `command -v php`, menegakkan `eol=lf` pada `.gitattributes`, serta mengunci bit eksekusi `100755` di indeks Git.
+- **ADR & Penyelarasan Dokumentasi:** Menambahkan `docs/adr/adr-009-versioning-uri-api-v1.md`, menambahkan kebijakan versioning pada `docs/api/STANDARDIZATION.md`, menyelaraskan seluruh kontrak pada `docs/api/contracts/*.md` termasuk autentikasi `auth:sanctum, active` pada `notifications.md`, serta menyelaraskan `PRD.md`, `README.md`, `docs/GLOSSARY.md`, `docs/linkedin-showcase.md`, dan `.agents/AGENTS.md`.
+- **Verifikasi Kualitas:** Seluruh pemeriksaan lulus tanpa galat: `composer validate --no-check-publish`, `composer lint`, `composer analyse` (Larastan level 5, 0 galat), `composer test` (94 pengujian, 638 assertions), `composer audit` (0 advisory), dan `sh -n .githooks/*`.
+
+---
+
 ## 2026-12-08
 
 ### Penyelarasan Identitas Repositori & Tata Kelola Dokumentasi

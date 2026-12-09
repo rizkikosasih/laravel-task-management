@@ -15,7 +15,7 @@ Dokumen ini berisi materi siap pakai untuk publikasi portofolio atau postingan L
   - Laravel Sanctum (Token-Based Authentication)
   - Role-Based Access Control (Spatie Laravel Permission)
   - Attribute-Based Access Control (Laravel Policy)
-  - Service-Repository Pattern
+  - Domain Service Layer (`app/Services/`)
   - MySQL Database Design
   - Automated Testing (Feature & Unit Test)
 
@@ -26,18 +26,18 @@ Dokumen ini berisi materi siap pakai untuk publikasi portofolio atau postingan L
 ```markdown
 [PROJECT SHOWCASE] Task Management API: RESTful API dengan RBAC & ABAC
 
-Menyelesaikan proyek Task Management API menggunakan Laravel 12, dibangun dengan fokus pada Data Isolation, kontrol akses granular, dan Clean Architecture melalui Service-Repository Pattern.
+Menyelesaikan proyek Task Management API menggunakan Laravel 12, dibangun dengan fokus pada Data Isolation, kontrol akses granular, dan Domain Service Layer pada `/api/v1`.
 
 Fitur utama:
-1. Authentication (Sanctum): Register, login menghasilkan API token, logout dengan token revocation, endpoint profil user.
-2. Kombinasi RBAC & ABAC: Role Admin/Member menentukan izin fitur secara global (RBAC), sementara validasi kepemilikan data (ABAC) menentukan akses granular per resource — contoh: Member hanya bisa update status task yang di-assign ke dirinya, hanya Admin pembuat project (Owner) yang bisa create/update/delete task pada project tersebut.
-3. Project & Task Management: CRUD lengkap untuk Project dan Task, dengan status task (todo, in_progress, done) dan assignment ke user.
-4. Comment System: Setiap task punya thread komentar, hanya pemilik komentar yang bisa menghapus miliknya sendiri.
-5. Pagination & Filtering: Query parameter untuk search, filter berdasarkan status/project/assigned_to, dan pagination pada seluruh endpoint list.
-6. Service-Repository Pattern: Business logic dipisah dari akses database (Service layer) dan query database dipisah dari domain logic (Repository layer dengan interface contract), mempermudah unit testing.
-7. Policy-Driven Authorization: Seluruh otorisasi granular ditangani melalui Laravel Policy, bukan pengecekan role manual di controller.
+1. Authentication (Sanctum & OAuth2): Register, login menghasilkan API token, logout dengan pencabutan token, modifikasi profil, penyetelan kata sandi, serta penautan OAuth2 Google/GitHub.
+2. Kombinasi RBAC & ABAC: Role Admin/Member menentukan izin fitur secara global (RBAC), sementara validasi kepemilikan data (ABAC) menentukan akses granular per resource — contoh: Member hanya dapat mengubah status task yang ditugaskan ke dirinya, hanya Admin pembuat project (Owner) yang dapat membuat, mengubah, atau menghapus task pada project tersebut.
+3. Project & Task Management: Pengelolaan penuh untuk Project dan Task dengan transisi status (`todo`, `in_progress`, `done`) berproteksi Pessimistic Locking dan `X-Idempotency-Key`.
+4. Comment System & Notifications: Thread komentar task dengan validasi pemilik komentar serta worker antrean notifikasi asinkron Redis/Database.
+5. Pagination & Filtering: Query parameter untuk search, filter berdasarkan status/project/assigned_to, cursor pagination notifikasi, dan offset pagination pada endpoint daftar.
+6. Domain Service Layer: Logika bisnis dipusatkan pada kelas service konkret di `app/Services/` tanpa antarmuka repositori 1:1 berlebih.
+7. Policy-Driven Authorization: Seluruh otorisasi granular ditangani melalui Laravel Policy (`app/Policies/`), bukan pengecekan role manual di controller.
 
-Stack Teknologi: Laravel 12, MySQL, Laravel Sanctum, Spatie Laravel Permission, Prettier (PHP & Blade formatting), Laravel IDE Helper.
+Stack Teknologi: Laravel 12, PHP 8.3, SQLite/MySQL, Laravel Sanctum, Laravel Socialite, Spatie Laravel Permission, Scramble OpenAPI (`/docs/api`), Laravel Pint, Larastan Level 5.
 
 Lihat Repositori & Dokumentasi Lengkap:
 https://github.com/rizkikosasih/laravel-task-management
@@ -51,7 +51,7 @@ https://github.com/rizkikosasih/laravel-task-management
 
 1. Diagram matrix otorisasi RBAC & ABAC (tabel Resource/Action/Admin/Member dari README).
 2. Screenshot response API (Postman/Insomnia) untuk endpoint task dengan filter dan pagination aktif.
-3. Cuplikan struktur folder `app/Services/` dan `app/Repositories/` sebagai bukti penerapan Service-Repository Pattern.
+3. Cuplikan struktur folder `app/Services/` dan `app/Policies/` sebagai bukti penerapan Domain Service Layer dan Policy-Driven Authorization.
 
 ---
 

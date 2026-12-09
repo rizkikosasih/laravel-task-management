@@ -5,7 +5,8 @@ Aturan spesifik repositori `laravel-task-management` (Laravel 12, PHP 8.3+, Doma
 ## 1. Arsitektur Domain & Kontrak API
 
 - Logika bisnis dipusatkan pada Domain Service konkret di `app/Services/` tanpa membuat antarmuka repositori 1:1 untuk model Eloquent (`docs/adr/adr-001-injeksi-service-konkret.md`).
-- Spesifikasi skema OpenAPI 3.0 dihasilkan otomatis melalui `dedoc/scramble` pada endpoint `/docs/api` dari Form Request dan API Resource.
+- Seluruh rute API diekspos eksklusif pada prefiks `/api/v1` melalui `apiPrefix: 'api/v1'` di `bootstrap/app.php`; rute `/api/*` tanpa versi menghasilkan HTTP `404 Not Found` dalam format `ApiResponse`.
+- Spesifikasi skema OpenAPI 3.1 dihasilkan otomatis melalui `dedoc/scramble` pada endpoint `/docs/api` dengan konfigurasi `config/scramble.php` (`api_path: 'api/v1'`, `info.version: env('API_VERSION', '1.0.0')`).
 - Kontrol akses memadukan RBAC (`spatie/laravel-permission`) dan ABAC (`app/Policies/`) serta menjaga invariant minimal satu akun `admin` aktif dengan penguncian berurutan `ORDER BY id ASC`.
 
 ## 2. Integritas Transaksi, Antrean & Deaktivasi Akun
@@ -19,6 +20,12 @@ Aturan spesifik repositori `laravel-task-management` (Laravel 12, PHP 8.3+, Doma
 
 - Pengembangan lokal dan pengujian otomatis PHPUnit memakai driver SQLite, sedangkan lingkungan produksi dan Docker menggunakan MySQL.
 - Berkas dokumentasi aktif proyek meliputi `PRD.md`, `DEV_LOG.md`, `docs/adr/adr-xxx-<slug>.md`, `docs/KNOWN_ISSUES.md`, `docs/database/ERD.md`, `docs/api/STANDARDIZATION.md`, dan `docs/api/contracts/`.
+- Git hooks lintas platform disimpan di `.githooks/` (`pre-commit`, `post-merge`, `post-rewrite`, `sync-local.sh`) dengan sintaks POSIX `sh`, EOL LF wajib di `.gitattributes`, izin eksekusi `100755`, dan diaktifkan lokal melalui:
+
+```bash
+composer setup:hooks
+```
+
 - Validasi lokal wajib lulus sebelum penyerahan perubahan:
 
 ```bash
@@ -39,4 +46,8 @@ composer test
 
 ```bash
 composer audit
+```
+
+```bash
+sh -n .githooks/*
 ```

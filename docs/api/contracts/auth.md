@@ -9,7 +9,7 @@ Menangani registrasi, sesi login, penarikan token, profil pengguna aktif, modifi
 Mendaftarkan akun `User` baru ke dalam sistem dan memberikan peran bawaan `member`.
 
 - **Metode:** `POST`
-- **Rute:** `/api/auth/register`
+- **Rute:** `/api/v1/auth/register`
 - **Autentikasi:** Tidak
 - **Pembatasan Frekuensi:** `api-auth` (10 permintaan/menit per kombinasi IP dan email)
 - **Aturan Kata Sandi:** Minimal 8 karakter, maksimal 128 karakter, wajib memuat kombinasi huruf, angka, dan simbol, serta cocok dengan `password_confirmation`.
@@ -67,7 +67,7 @@ Content-Type: application/json
 Memvalidasi kredensial pengguna lokal dan menerbitkan token otentikasi `Laravel Sanctum` baru. Akun murni `OAuth2` yang belum menyetel kata sandi lokal (`has_local_password: false`) ditolak dengan HTTP `401`. Akun nonaktif (`is_active: false`) ditolak dengan HTTP `403` hanya setelah kredensial terverifikasi benar.
 
 - **Metode:** `POST`
-- **Rute:** `/api/auth/login`
+- **Rute:** `/api/v1/auth/login`
 - **Autentikasi:** Tidak
 - **Pembatasan Frekuensi:** `api-auth` (10 permintaan/menit)
 
@@ -129,7 +129,7 @@ Memvalidasi kredensial pengguna lokal dan menerbitkan token otentikasi `Laravel 
 Mengambil informasi akun `User` yang sedang terotentikasi beserta daftar peran dan izinnya.
 
 - **Metode:** `GET`
-- **Rute:** `/api/auth/me`
+- **Rute:** `/api/v1/auth/me`
 - **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Pembatasan Frekuensi:** `api-reads` (120 permintaan/menit)
 
@@ -175,10 +175,10 @@ Authorization: Bearer 2|tokenBaruSanctum...
 
 ## 4. Modifikasi Profil Pengguna Aktif
 
-Mengubah `name` dan/atau avatar pengguna yang sedang terotentikasi. Mendukung payload JSON (`avatar_url` eksternal `https://` maks 2048 karakter atau `null` untuk menghapus) maupun unggah berkas lokal `avatar` (`jpeg`/`png`/`webp`, maks 2 MB, dimensi maks 2048x2048) melalui `POST /api/auth/profile` disertai field `_method=PUT` (`multipart/form-data`). Field `avatar_url` dan `avatar` bersifat saling eksklusif.
+Mengubah `name` dan/atau avatar pengguna yang sedang terotentikasi. Mendukung payload JSON (`avatar_url` eksternal `https://` maks 2048 karakter atau `null` untuk menghapus) maupun unggah berkas lokal `avatar` (`jpeg`/`png`/`webp`, maks 2 MB, dimensi maks 2048x2048) melalui `POST /api/v1/auth/profile` disertai field `_method=PUT` (`multipart/form-data`). Field `avatar_url` dan `avatar` bersifat saling eksklusif.
 
 - **Metode:** `PUT` (atau `POST` dengan `_method=PUT` untuk `multipart/form-data`)
-- **Rute:** `/api/auth/profile`
+- **Rute:** `/api/v1/auth/profile`
 - **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Pembatasan Frekuensi:** `api-mutations` (60 permintaan/menit)
 
@@ -193,7 +193,7 @@ Mengubah `name` dan/atau avatar pengguna yang sedang terotentikasi. Mendukung pa
 
 ### Respon Sukses (200 OK)
 
-Mengembalikan struktur amplop identik dengan `GET /api/auth/me`:
+Mengembalikan struktur amplop identik dengan `GET /api/v1/auth/me`:
 
 ```json
 {
@@ -231,7 +231,7 @@ Mengembalikan struktur amplop identik dengan `GET /api/auth/me`:
 Mengganti kata sandi lokal dengan verifikasi `current_password` (bagi akun dengan `has_local_password: true`) atau menyetel kata sandi lokal awal tanpa `current_password` khusus akun murni `OAuth2` (`has_local_password: false`). Setelah berhasil, seluruh token `Laravel Sanctum` milik sesi perangkat lain dicabut sementara token sesi berjalan tetap aktif.
 
 - **Metode:** `PUT`
-- **Rute:** `/api/auth/password`
+- **Rute:** `/api/v1/auth/password`
 - **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Pembatasan Frekuensi:** `api-password` (10 permintaan/menit per `User`)
 - **Aturan Kata Sandi Baru:** Minimal 8 karakter, maksimal 128 karakter, wajib memuat huruf, angka, dan simbol, cocok dengan `password_confirmation`, serta tidak boleh identik dengan kata sandi lama.
@@ -276,7 +276,7 @@ Mengganti kata sandi lokal dengan verifikasi `current_password` (bagi akun denga
 Mencabut dan menghapus token akses aktif saat ini.
 
 - **Metode:** `POST`
-- **Rute:** `/api/auth/logout`
+- **Rute:** `/api/v1/auth/logout`
 - **Autentikasi:** Ya (`auth:sanctum`, `active`)
 
 ### Respon Sukses (200 OK)

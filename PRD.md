@@ -45,9 +45,9 @@ Sistem membedakan dua aktor utama dengan perpaduan kontrol akses berbasis peran 
 - Registrasi dan login lokal berbasis token (*Laravel Sanctum*) dengan aturan kompleksitas kata sandi (minimal 8 karakter kombinasi huruf, angka, dan simbol).
 - Autentikasi pihak ketiga (*OAuth2*) melalui Google dan GitHub dengan mekanisme penautan akun otomatis berbasis kecocokan email dan pelacakan status kata sandi lokal (`has_local_password`).
 - Penautan multi-penyedia identitas ke dalam satu entitas akun pengguna.
-- Modifikasi profil mandiri (`PUT /api/auth/profile`) untuk `name` dan avatar hibrida (`avatar_url` `https://` tervalidasi atau unggah berkas `avatar` maks 2 MB via `POST` + `_method=PUT`).
-- Penggantian kata sandi lokal dengan verifikasi kata sandi lama serta penyetelan kata sandi awal bagi akun murni `OAuth2` (`PUT /api/auth/password`) disertai pencabutan token sesi perangkat lain dan pembatasan frekuensi `api-password`.
-- Pengelolaan pengguna administratif (`/api/admin/users`) untuk daftar pengguna berpaginasi, modifikasi peran, dan deaktivasi/reaktivasi akun non-destruktif disertai pencabutan seluruh token aktif serta pemblokiran login lokal, callback `OAuth2`, dan penugasan tugas baru bagi akun nonaktif.
+- Modifikasi profil mandiri (`PUT /api/v1/auth/profile`) untuk `name` dan avatar hibrida (`avatar_url` `https://` tervalidasi atau unggah berkas `avatar` maks 2 MB via `POST` + `_method=PUT`).
+- Penggantian kata sandi lokal dengan verifikasi kata sandi lama serta penyetelan kata sandi awal bagi akun murni `OAuth2` (`PUT /api/v1/auth/password`) disertai pencabutan token sesi perangkat lain dan pembatasan frekuensi `api-password`.
+- Pengelolaan pengguna administratif (`/api/v1/admin/users`) untuk daftar pengguna berpaginasi, modifikasi peran, dan deaktivasi/reaktivasi akun non-destruktif disertai pencabutan seluruh token aktif serta pemblokiran login lokal, callback `OAuth2`, dan penugasan tugas baru bagi akun nonaktif.
 - Pembatalan token sesi saat logout.
 
 ### 4.2 Manajemen Proyek
@@ -78,5 +78,6 @@ Sistem membedakan dua aktor utama dengan perpaduan kontrol akses berbasis peran 
 
 - **Pengetikan Ketat:** Seluruh berkas PHP menegakkan `declare(strict_types=1);` dan lulus analisis statis Larastan level 5 tanpa galat.
 - **Standarisasi Respon:** Seluruh keluaran API mengikuti amplop respon terpadu (`ApiResponse`) dengan struktur status, pesan, data, dan metadata.
-- **Dokumentasi Otomatis:** Spesifikasi OpenAPI 3.0 digenerasikan secara otomatis melalui Scramble tanpa anotasi manual yang membebani kode sumber.
+- **Versioning URI Eksplisit:** Seluruh rute RESTful API dilayani eksklusif pada prefiks `/api/v1/` sementara permintaan `/api/*` tanpa versi ditolak dengan HTTP `404 Not Found`.
+- **Dokumentasi Otomatis:** Spesifikasi OpenAPI 3.1 digenerasikan secara otomatis melalui Scramble pada `/docs/api` dengan cakupan prefiks `api/v1` dan versi `1.0.0`.
 - **Isolasi Database:** Implementasi basis data SQLite lokal dan MySQL pada produksi dengan pemeliharaan skema melalui migrasi berkala.

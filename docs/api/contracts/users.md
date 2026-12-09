@@ -9,7 +9,7 @@ Menangani inspeksi daftar `User` berpaginasi, modifikasi peran `RBAC`, serta dea
 Mengembalikan daftar seluruh `User` dengan dukungan pencarian nama/email serta filter peran dan status aktif.
 
 - **Metode:** `GET`
-- **Rute:** `/api/admin/users`
+- **Rute:** `/api/v1/admin/users`
 - **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Otorisasi RBAC:** Peran `admin`
 - **Pembatasan Frekuensi:** `api-reads` (120 permintaan/menit per `User`)
@@ -60,7 +60,7 @@ Mengembalikan daftar seluruh `User` dengan dukungan pencarian nama/email serta f
 Mengubah peran global `RBAC` pengguna antara `admin` dan `member`.
 
 - **Metode:** `PATCH`
-- **Rute:** `/api/admin/users/{user}/role`
+- **Rute:** `/api/v1/admin/users/{user}/role`
 - **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Otorisasi RBAC:** Peran `admin`
 - **Pembatasan Frekuensi:** `api-mutations` (60 permintaan/menit per `User`)
@@ -110,7 +110,7 @@ Mengubah peran global `RBAC` pengguna antara `admin` dan `member`.
 Mengubah status aktif akun pengguna (`is_active`). Saat deaktivasi (`is_active: false`), seluruh token `Laravel Sanctum` milik pengguna target dicabut secara atomik, login lokal maupun callback `OAuth2` ditolak (`403`), dan pengguna tidak dapat dipilih sebagai `Assignee` tugas baru.
 
 - **Metode:** `PATCH`
-- **Rute:** `/api/admin/users/{user}/status`
+- **Rute:** `/api/v1/admin/users/{user}/status`
 - **Autentikasi:** Ya (`auth:sanctum`, `active`)
 - **Otorisasi RBAC:** Peran `admin`
 - **Pembatasan Frekuensi:** `api-mutations` (60 permintaan/menit per `User`)

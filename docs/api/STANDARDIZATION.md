@@ -51,7 +51,7 @@ Seluruh endpoint antarmuka wajib mengembalikan struktur JSON konsisten menggunak
 
 ### 1.3 Respon Sukses Berpaginasi Cursor (Keyset)
 
-Digunakan pada endpoint bervolume transaksi tinggi seperti `/api/notifications` melalui `ApiResponse::cursorPaginated`:
+Digunakan pada endpoint bervolume transaksi tinggi seperti `/api/v1/notifications` melalui `ApiResponse::cursorPaginated`:
 
 ```json
 {
@@ -123,7 +123,7 @@ Setiap klien yang mengonsumsi antarmuka API wajib mematuhi ketentuan header beri
 | `Accept` | Ya | `application/json` | Menjamin respon selalu diformat sebagai JSON |
 | `Content-Type` | Ya | `application/json` | Format payload permintaan |
 | `Authorization` | Kondisional | `Bearer 1\|abc...` | Wajib untuk seluruh endpoint yang memerlukan sesi login |
-| `X-Idempotency-Key` | Direkomendasikan | `b1e27a69-8d74-4b53-bc2a-bf351ddf8762` | Digunakan pada `POST /api/projects` dan `POST /api/tasks` untuk mencegah transaksi ganda |
+| `X-Idempotency-Key` | Direkomendasikan | `b1e27a69-8d74-4b53-bc2a-bf351ddf8762` | Digunakan pada `POST /api/v1/projects` dan `POST /api/v1/tasks` untuk mencegah transaksi ganda |
 
 ---
 
@@ -134,8 +134,8 @@ Endpoint daftar data mendukung parameter kueri terstandarisasi:
 - `page`: Nomor halaman aktif (default: `1`).
 - `per_page`: Jumlah entitas per halaman (default: `10`, batas atas: `100`).
 - `search`: Kueri pencarian teks bebas pada nama proyek, judul tugas, atau nama/email pengguna.
-- `role`: Penyaringan peran `RBAC` pengguna pada `/api/admin/users` (`admin`, `member`).
-- `status`: Penyaringan status tugas (`todo`, `in_progress`, `done`) atau status aktif akun pada `/api/admin/users` (`active`, `inactive`).
+- `role`: Penyaringan peran `RBAC` pengguna pada `/api/v1/admin/users` (`admin`, `member`).
+- `status`: Penyaringan status tugas (`todo`, `in_progress`, `done`) atau status aktif akun pada `/api/v1/admin/users` (`active`, `inactive`).
 - `project_id`: Penyaringan tugas berdasarkan kontainer proyek tertentu.
 - `assigned_to`: Penyaringan tugas berdasarkan pengguna penerima pekerjaan.
 
@@ -144,7 +144,15 @@ Endpoint daftar data mendukung parameter kueri terstandarisasi:
 ## 5. Named Rate Limiters Terdistribusi
 
 - `api-auth`: 10 permintaan/menit per kombinasi IP klien dan alamat email.
-- `api-password`: 10 permintaan/menit per `User` terotentikasi (`user:{id}`) atau IP klien khusus `PUT /api/auth/password`.
+- `api-password`: 10 permintaan/menit per `User` terotentikasi (`user:{id}`) atau IP klien khusus `PUT /api/v1/auth/password`.
 - `api-oauth`: 15 permintaan/menit per `User` terotentikasi atau IP klien.
 - `api-mutations`: 60 permintaan/menit per `User` terotentikasi atau IP klien.
 - `api-reads`: 120 permintaan/menit per `User` terotentikasi atau IP klien.
+
+---
+
+## 6. Kebijakan Versioning URI API
+
+- Seluruh endpoint RESTful API dilayani secara eksklusif di bawah prefiks versi mayor `/api/v1/` (`apiPrefix: 'api/v1'` pada `bootstrap/app.php` dan `api_path: 'api/v1'` pada `config/scramble.php`).
+- Permintaan ke jalur `/api/*` tanpa segmen versi mengembalikan HTTP `404 Not Found` dalam struktur amplop `ApiResponse`.
+- Perubahan yang memecah kontrak (menghapus field, mengubah tipe data field, atau memperketat parameter opsional menjadi wajib) dilarang dilakukan pada versi mayor `v1` dan dialokasikan ke prefiks versi mayor baru (`/api/v2/`).

@@ -9,7 +9,7 @@ Menangani siklus hidup entitas proyek, isolasi kepemilikan data, dan pencarian t
 Mengambil daftar proyek dengan filter pencarian dan pembagian halaman.
 
 - **Metode:** `GET`
-- **Rute:** `/api/projects`
+- **Rute:** `/api/v1/projects`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `view project`
 - **Parameter Kueri:**
@@ -48,7 +48,7 @@ Mengambil daftar proyek dengan filter pencarian dan pembagian halaman.
 Mengambil informasi rinci proyek spesifik berdasarkan identitas pengenal.
 
 - **Metode:** `GET`
-- **Rute:** `/api/projects/{project}`
+- **Rute:** `/api/v1/projects/{project}`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Otorisasi ABAC:** Admin bebas akses; Member wajib terdaftar pada tugas proyek tersebut.
 
@@ -75,7 +75,7 @@ Mengambil informasi rinci proyek spesifik berdasarkan identitas pengenal.
 Membuat entitas proyek baru di bawah akun Admin inisiator.
 
 - **Metode:** `POST`
-- **Rute:** `/api/projects`
+- **Rute:** `/api/v1/projects`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `create project`
 - **Header Khusus:** `X-Idempotency-Key` (UUID, direkomendasikan)
@@ -111,7 +111,7 @@ Membuat entitas proyek baru di bawah akun Admin inisiator.
 Mengubah atribut nama atau deskripsi proyek yang ada.
 
 - **Metode:** `PUT`
-- **Rute:** `/api/projects/{project}`
+- **Rute:** `/api/v1/projects/{project}`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `update project`
 - **Otorisasi ABAC:** Hanya Admin pemilik inisiator (`created_by === user.id`)
@@ -147,7 +147,7 @@ Mengubah atribut nama atau deskripsi proyek yang ada.
 Menghapus entitas proyek secara soft delete beserta tugas di dalamnya.
 
 - **Metode:** `DELETE`
-- **Rute:** `/api/projects/{project}`
+- **Rute:** `/api/v1/projects/{project}`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `delete project`
 - **Otorisasi ABAC:** Hanya Admin pemilik inisiator (`created_by === user.id`)

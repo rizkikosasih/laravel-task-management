@@ -9,7 +9,7 @@ Menangani thread diskusi terikat pada suatu tugas, serta aturan penghapusan khus
 Mengambil daftar seluruh komentar di bawah tugas spesifik secara terurut.
 
 - **Metode:** `GET`
-- **Rute:** `/api/tasks/{task}/comments`
+- **Rute:** `/api/v1/tasks/{task}/comments`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `view comment`
 
@@ -38,7 +38,7 @@ Mengambil daftar seluruh komentar di bawah tugas spesifik secara terurut.
 Menuliskan komentar baru pada tugas.
 
 - **Metode:** `POST`
-- **Rute:** `/api/tasks/{task}/comments`
+- **Rute:** `/api/v1/tasks/{task}/comments`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `create comment`
 
@@ -72,7 +72,7 @@ Menuliskan komentar baru pada tugas.
 Menghapus komentar secara soft delete.
 
 - **Metode:** `DELETE`
-- **Rute:** `/api/comments/{comment}`
+- **Rute:** `/api/v1/comments/{comment}`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `delete comment`
 - **Otorisasi ABAC:** Hanya pemilik sah pembuat komentar tersebut (`comment.user_id === user.id`)

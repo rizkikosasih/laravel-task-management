@@ -16,7 +16,7 @@ Sistem manajemen tugas (Task Management) berbasis RESTful API yang dibangun deng
 - Dev Tools:
   - Laravel Pint: Standar formatting kode dan strict typing PHP.
   - Larastan (PHPStan): Static analysis level 5.
-  - Scramble: OpenAPI 3.0 documentation generator (/docs/api).
+  - Scramble: OpenAPI 3.1 documentation generator (`/docs/api`, prefiks `/api/v1`).
 
 ---
 
@@ -49,8 +49,17 @@ php artisan migrate --seed
 - Helper IDE (Opsional)
 
 ```bash
-php artisan ide-helper:generate php artisan ide-helper:meta
+php artisan ide-helper:generate
+php artisan ide-helper:meta
 ```
+
+- Aktivasi Git Hooks Lintas Platform (otomatis dijalankan oleh `setup` dan `setup:local`)
+
+```bash
+composer setup:hooks
+```
+
+Mengaktifkan hook di `.githooks/` (`pre-commit` menjalankan pemeriksaan format Laravel Pint atas berkas PHP yang di-stage, sedangkan `post-merge` dan `post-rewrite` memicu sinkronisasi lokal melalui `.githooks/sync-local.sh`).
 
 - Menjalankan Aplikasi
 
@@ -80,12 +89,12 @@ php artisan test
 Endpoint:
 
 ```
-POST /api/auth/register
-POST /api/auth/login
-POST /api/auth/logout
-GET /api/auth/me
-PUT /api/auth/profile
-PUT /api/auth/password
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+POST /api/v1/auth/logout
+GET /api/v1/auth/me
+PUT /api/v1/auth/profile
+PUT /api/v1/auth/password
 ```
 
 Fungsi:
@@ -101,9 +110,9 @@ Fungsi:
 Endpoint (khusus peran `admin`):
 
 ```
-GET /api/admin/users
-PATCH /api/admin/users/{user}/role
-PATCH /api/admin/users/{user}/status
+GET /api/v1/admin/users
+PATCH /api/v1/admin/users/{user}/role
+PATCH /api/v1/admin/users/{user}/status
 ```
 
 Fungsi:
@@ -169,11 +178,11 @@ Sistem ini menerapkan kombinasi **Role-Based Access Control (RBAC)** untuk izin 
 Endpoint:
 
 ```
-GET /api/projects
-POST /api/projects
-GET /api/projects/{project}
-PUT /api/projects/{project}
-DELETE /api/projects/{project}
+GET /api/v1/projects
+POST /api/v1/projects
+GET /api/v1/projects/{project}
+PUT /api/v1/projects/{project}
+DELETE /api/v1/projects/{project}
 ```
 
 Field project:
@@ -195,12 +204,12 @@ deleted_at
 Endpoint:
 
 ```
-GET /api/tasks
-POST /api/tasks
-GET /api/tasks/{task}
-PUT /api/tasks/{task}
-DELETE /api/tasks/{task}
-PATCH /api/tasks/{task}/status
+GET /api/v1/tasks
+POST /api/v1/tasks
+GET /api/v1/tasks/{task}
+PUT /api/v1/tasks/{task}
+DELETE /api/v1/tasks/{task}
+PATCH /api/v1/tasks/{task}/status
 ```
 
 Field task:
@@ -233,9 +242,9 @@ done
 Endpoint:
 
 ```
-GET /api/tasks/{task}/comments
-POST /api/tasks/{task}/comments
-DELETE /api/comments/{comment}
+GET /api/v1/tasks/{task}/comments
+POST /api/v1/tasks/{task}/comments
+DELETE /api/v1/comments/{comment}
 ```
 
 Field:
@@ -257,8 +266,8 @@ deleted_at
 Contoh:
 
 ```
-GET /api/projects?page=1&per_page=10&search=qwerty
-GET /api/tasks?status=todo&project_id=1&assigned_to=1&search=test&page=1&per_page=10
+GET /api/v1/projects?page=1&per_page=10&search=qwerty
+GET /api/v1/tasks?status=todo&project_id=1&assigned_to=1&search=test&page=1&per_page=10
 ```
 
 ---
@@ -296,44 +305,64 @@ Lihat detail lengkap spesifikasi skema, relasi kardinalitas, dan indeks B-Tree p
 
 ```
 app/
+ ├── Console/
+ │    └── Commands/
+ │          └── DevServeCommand.php
+ ├── Enums/
+ │    └── TaskStatus.php
+ ├── Events/
+ │    └── TaskAssigned.php
+ ├── Exceptions/
+ │    ├── ApiExceptionTransformer.php
+ │    └── BusinessException.php
+ ├── Helpers/
+ │    └── ApiResponse.php
  ├── Http/
  │    ├── Controllers/
+ │    │     ├── AdminUserController.php
+ │    │     ├── AuthController.php
+ │    │     ├── CommentController.php
+ │    │     ├── Controller.php
+ │    │     ├── NotificationController.php
+ │    │     ├── ProfileController.php
+ │    │     ├── ProjectController.php
+ │    │     ├── SocialAuthController.php
+ │    │     └── TaskController.php
  │    ├── Middleware/
+ │    │     ├── EnsureUserIsActive.php
  │    │     └── IdempotencyMiddleware.php
  │    ├── Requests/
  │    └── Resources/
- │
- ├── Services/
- │    ├── AuthService.php
- │    ├── OAuthService.php
- │    ├── ProjectService.php
- │    ├── TaskService.php
- │    └── CommentService.php
- │
- ├── Models/
- │     ├── User.php
- │     ├── Project.php
- │     ├── Task.php
- │     ├── Comment.php
- │     └── OAuthProvider.php
- │
- ├── Policies/
- │     ├── ProjectPolicy.php
- │     ├── TaskPolicy.php
- │     └── CommentPolicy.php
- │
- ├── Events/
- │     └── TaskAssigned.php
  ├── Listeners/
- │     └── SendTaskAssignedNotification.php
- ├── Enums/
- │     └── TaskStatus.php
- ├── Exceptions/
- │     ├── ApiExceptionTransformer.php
- │     └── BusinessException.php
- ├── Helpers/
- │     └── ApiResponse.php
- └── Providers/
+ │    ├── LogFailedNotification.php
+ │    └── SendTaskAssignedNotification.php
+ ├── Mail/
+ │    └── TaskAssignedMail.php
+ ├── Models/
+ │    ├── Comment.php
+ │    ├── OAuthProvider.php
+ │    ├── Project.php
+ │    ├── Task.php
+ │    └── User.php
+ ├── Notifications/
+ │    └── TaskAssignedNotification.php
+ ├── Policies/
+ │    ├── CommentPolicy.php
+ │    ├── ProjectPolicy.php
+ │    ├── TaskPolicy.php
+ │    └── UserPolicy.php
+ ├── Providers/
+ │    └── AppServiceProvider.php
+ └── Services/
+      ├── AdminUserService.php
+      ├── AuthService.php
+      ├── CommentService.php
+      ├── NotificationService.php
+      ├── OAuthService.php
+      ├── OAuthTokenValidatorService.php
+      ├── ProfileService.php
+      ├── ProjectService.php
+      └── TaskService.php
 
 tests/
  ├── Feature/
