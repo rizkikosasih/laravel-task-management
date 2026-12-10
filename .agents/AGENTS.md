@@ -18,7 +18,7 @@ Aturan spesifik repositori `laravel-task-management` (Laravel 12, PHP 8.3+, Doma
 
 ## 3. Strategi Basis Data, Dokumentasi & Verifikasi
 
-- Pengembangan lokal dan pengujian otomatis PHPUnit memakai driver SQLite, sedangkan lingkungan produksi dan Docker menggunakan MySQL.
+- Pengembangan lokal dan pengujian otomatis PHPUnit memakai SQLite, sedangkan lingkungan produksi, Docker, dan verifikasi kompatibilitas mendukung MySQL 8.0 serta PostgreSQL 16.
 - Berkas dokumentasi aktif proyek meliputi `PRD.md`, `DEV_LOG.md`, `docs/adr/adr-xxx-<slug>.md`, `docs/KNOWN_ISSUES.md`, `docs/database/ERD.md`, `docs/api/STANDARDIZATION.md`, dan `docs/api/contracts/`.
 - Git hooks lintas platform disimpan di `.githooks/` (`pre-commit`, `post-merge`, `post-rewrite`, `sync-local.sh`) dengan sintaks POSIX `sh`, EOL LF wajib di `.gitattributes`, izin eksekusi `100755`, dan diaktifkan lokal melalui:
 

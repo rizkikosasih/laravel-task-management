@@ -19,3 +19,12 @@ Katalog pencatatan kendala teknis dan mitigasi solusinya guna mencegah investiga
 - **Akar Masalah:** Perbedaan penanganan karakter akhir baris antara generator teks dan konfigurasi linter Laravel Pint.
 - **Mitigasi:** Pastikan setiap penambahan berkas PHP diakhiri tepat satu baris baru (*single newline*) tanpa baris kosong berlebih sebelum proses pengajuan komit.
 - **Status:** Terselesaikan pada konfigurasi linter.
+
+---
+
+## 3. Dialek `LIKE` Case-Sensitive dan Kesalahan Tipe Parameter `SQLSTATE[22P02]` pada PostgreSQL
+
+- **Deskripsi:** Operator `LIKE` standar pada PostgreSQL bersifat peka huruf besar/kecil (*case-sensitive*), sedangkan parameter rute numerik non-angka yang lolos ke kueri kolom `BIGINT` menimbulkan eksepsi `SQLSTATE[22P02]` (`invalid input syntax for type bigint`) berstatus HTTP `500`.
+- **Akar Masalah:** Kueri pencarian `ProjectService` dan `TaskService` sebelumnya memakai `where(..., 'like', ...)` tanpa normalisasi huruf kecil serta tanpa escape wildcard `%`/`_`/`!`, sementara rute `{project}`, `{task}`, dan `{comment}` belum memasang constraint `->whereNumber(...)`.
+- **Mitigasi:** Pencarian diseragamkan ke `App\Helpers\CaseInsensitiveSearch` memakai ekspresi ANSI `LOWER(col) LIKE ? ESCAPE '!'`, seluruh parameter rute numerik dikunci melalui `->whereNumber(...)` di `routes/api.php`, dan pipeline CI serta pengujian lokal menjalankan siklus migrasi serta PHPUnit di atas SQLite, MySQL 8.0, dan PostgreSQL 16.
+- **Status:** Terselesaikan.

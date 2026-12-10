@@ -80,4 +80,4 @@ Sistem membedakan dua aktor utama dengan perpaduan kontrol akses berbasis peran 
 - **Standarisasi Respon:** Seluruh keluaran API mengikuti amplop respon terpadu (`ApiResponse`) dengan struktur status, pesan, data, dan metadata.
 - **Versioning URI Eksplisit:** Seluruh rute RESTful API dilayani eksklusif pada prefiks `/api/v1/` sementara permintaan `/api/*` tanpa versi ditolak dengan HTTP `404 Not Found`.
 - **Dokumentasi Otomatis:** Spesifikasi OpenAPI 3.1 digenerasikan secara otomatis melalui Scramble pada `/docs/api` dengan cakupan prefiks `api/v1` dan versi `1.0.0`.
-- **Isolasi Database:** Implementasi basis data SQLite lokal dan MySQL pada produksi dengan pemeliharaan skema melalui migrasi berkala.
+- **Portabilitas Database Lintas Engine:** Dukungan skema migrasi, kueri pencarian case-insensitive (`LOWER(...) LIKE ? ESCAPE '!'`), serta penguncian parameter rute numerik yang berjalan seragam pada SQLite 3, MySQL 8.0, dan PostgreSQL 16.

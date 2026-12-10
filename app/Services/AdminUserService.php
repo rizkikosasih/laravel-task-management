@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\BusinessException;
+use App\Helpers\CaseInsensitiveSearch;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -15,8 +16,6 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 use function is_string;
-use function mb_strtolower;
-use function str_replace;
 use function trim;
 
 class AdminUserService
@@ -58,15 +57,7 @@ class AdminUserService
             ])
             ->with(['roles:id,name']);
 
-        if ($search !== '') {
-            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($search));
-            $pattern = '%'.$escaped.'%';
-
-            $query->where(static function (Builder $subQuery) use ($pattern): void {
-                $subQuery->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("LOWER(email) LIKE ? ESCAPE '!'", [$pattern]);
-            });
-        }
+        CaseInsensitiveSearch::apply($query, ['name', 'email'], $search);
 
         if ($role !== null) {
             $query->whereHas('roles', static function (Builder $roleQuery) use ($role): void {

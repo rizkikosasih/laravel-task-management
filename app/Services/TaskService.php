@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\TaskStatus;
 use App\Events\TaskAssigned;
 use App\Exceptions\BusinessException;
+use App\Helpers\CaseInsensitiveSearch;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -27,15 +28,16 @@ class TaskService
         }
 
         $user = Auth::user();
+        $search = isset($filters['search']) && is_string($filters['search']) ? $filters['search'] : '';
 
-        return Task::query()
+        $query = Task::query()
             ->when($user && $user->hasRole('member'), function ($q) use ($user) {
                 return $q->where('assigned_to', $user->id);
-            })
-            ->when(
-                $filters['search'] ?? null,
-                fn ($q, $search) => $q->where('title', 'like', "%{$search}%"),
-            )
+            });
+
+        CaseInsensitiveSearch::apply($query, ['title'], $search);
+
+        return $query
             ->when(
                 $filters['project_id'] ?? null,
                 fn ($q, $projectId) => $q->where('project_id', $projectId),

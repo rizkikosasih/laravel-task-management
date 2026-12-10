@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Helpers\CaseInsensitiveSearch;
 use App\Models\Project;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -22,17 +23,18 @@ class ProjectService
         }
 
         $user = Auth::user();
+        $search = isset($filters['search']) && is_string($filters['search']) ? $filters['search'] : '';
 
-        return Project::query()
+        $query = Project::query()
             ->when($user && $user->hasRole('member') && !$user->hasRole('admin'), function ($q) use ($user) {
                 return $q->whereHas('tasks', function ($t) use ($user) {
                     $t->where('assigned_to', $user->id);
                 });
-            })
-            ->when(
-                $filters['search'] ?? null,
-                fn ($q, $search) => $q->where('name', 'like', "%{$search}%"),
-            )
+            });
+
+        CaseInsensitiveSearch::apply($query, ['name'], $search);
+
+        return $query
             ->when($filters['created_by'] ?? null, fn ($q, $user) => $q->where('created_by', $user))
             ->withCount('tasks')
             ->with(['user:id,name'])

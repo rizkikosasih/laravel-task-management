@@ -421,4 +421,80 @@ class TaskTest extends TestCase
 
         $response->assertStatus(403);
     }
+
+    public function test_task_search_is_case_insensitive_and_escapes_wildcards(): void
+    {
+        $admin = User::create([
+            'name' => 'Task Search Admin',
+            'email' => 'search-task-admin@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+        $admin->assignRole('admin');
+
+        $project = Project::create([
+            'name' => 'Search Scope Project',
+            'created_by' => $admin->id,
+        ]);
+
+        $migrationTask = Task::create([
+            'project_id' => $project->id,
+            'title' => 'Migrasi Skema PostgreSQL',
+            'status' => 'todo',
+        ]);
+
+        $percentTask = Task::create([
+            'project_id' => $project->id,
+            'title' => 'Progress 50% Selesai',
+            'status' => 'in_progress',
+        ]);
+
+        $underscoreTask = Task::create([
+            'project_id' => $project->id,
+            'title' => 'Tugas_Khusus',
+            'status' => 'todo',
+        ]);
+
+        $token = $admin->createToken('task_search_token')->plainTextToken;
+
+        $caseResponse = $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+        ])->getJson(route('tasks.index', ['search' => 'migrasi']));
+
+        $caseResponse->assertStatus(200)
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $migrationTask->id);
+
+        $percentResponse = $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+        ])->getJson('/api/v1/tasks?search=%25');
+
+        $percentResponse->assertStatus(200)
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $percentTask->id);
+
+        $underscoreResponse = $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+        ])->getJson('/api/v1/tasks?search=_');
+
+        $underscoreResponse->assertStatus(200)
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $underscoreTask->id);
+    }
+
+    public function test_non_numeric_task_route_parameter_returns_not_found(): void
+    {
+        $admin = User::create([
+            'name' => 'Task Route Admin',
+            'email' => 'route-task-admin@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+        $admin->assignRole('admin');
+
+        $token = $admin->createToken('task_route_token')->plainTextToken;
+
+        $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+        ])->getJson('/api/v1/tasks/bukan-angka')
+            ->assertStatus(404);
+    }
 }

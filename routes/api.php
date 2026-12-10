@@ -74,6 +74,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             ->middleware('throttle:api-reads');
 
         Route::get('/{project}', [ProjectController::class, 'show'])
+            ->whereNumber('project')
             ->name('projects.detail')
             ->middleware('throttle:api-reads');
 
@@ -82,10 +83,12 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             ->middleware(['permission:create project', 'idempotent', 'throttle:api-mutations']);
 
         Route::put('/{project}', [ProjectController::class, 'update'])
+            ->whereNumber('project')
             ->name('projects.update')
             ->middleware(['permission:update project', 'throttle:api-mutations']);
 
         Route::delete('/{project}', [ProjectController::class, 'destroy'])
+            ->whereNumber('project')
             ->name('projects.delete')
             ->middleware(['permission:delete project', 'throttle:api-mutations']);
     });
@@ -96,6 +99,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             ->middleware('throttle:api-reads');
 
         Route::get('/{task}', [TaskController::class, 'show'])
+            ->whereNumber('task')
             ->name('tasks.detail')
             ->middleware('throttle:api-reads');
 
@@ -104,19 +108,22 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
             ->middleware(['permission:create task', 'idempotent', 'throttle:api-mutations']);
 
         Route::put('/{task}', [TaskController::class, 'update'])
+            ->whereNumber('task')
             ->name('tasks.update')
             ->middleware(['permission:update task detail', 'throttle:api-mutations']);
 
         Route::patch('/{task}/status', [TaskController::class, 'updateStatus'])
+            ->whereNumber('task')
             ->name('tasks.status')
             ->middleware(['permission:update task status', 'throttle:api-mutations']);
 
         Route::delete('/{task}', [TaskController::class, 'destroy'])
+            ->whereNumber('task')
             ->name('tasks.delete')
             ->middleware(['permission:delete task', 'throttle:api-mutations']);
     });
 
-    Route::prefix('tasks/{task}/comments')->group(function () {
+    Route::prefix('tasks/{task}/comments')->whereNumber('task')->group(function () {
         Route::get('/', [CommentController::class, 'index'])
             ->name('comments.index')
             ->middleware('throttle:api-reads');
@@ -127,6 +134,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function () {
     });
 
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])
+        ->whereNumber('comment')
         ->name('comments.destroy')
         ->middleware(['permission:delete comment', 'throttle:api-mutations']);
 
