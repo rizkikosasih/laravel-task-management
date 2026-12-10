@@ -1,0 +1,30 @@
+#!/usr/bin/env sh
+
+REPO_ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$REPO_ROOT" || exit 1
+
+STAGED_PHP_FILES=$(git diff --cached --name-only --diff-filter=ACMR -- '*.php')
+
+if [ -z "$STAGED_PHP_FILES" ]; then
+  exit 0
+fi
+
+if ! command -v php >/dev/null 2>&1; then
+  printf '%s\n' 'Galat: perintah php tidak ditemukan di PATH. Hook pre-commit dibatalkan.' >&2
+  exit 1
+fi
+
+if [ ! -f "$REPO_ROOT/vendor/bin/pint" ]; then
+  printf '%s\n' 'Galat: vendor/bin/pint tidak ditemukan. Jalankan composer install terlebih dahulu.' >&2
+  exit 1
+fi
+
+OLD_IFS=$IFS
+IFS='
+'
+set -f
+set -- $STAGED_PHP_FILES
+set +f
+IFS=$OLD_IFS
+
+php "$REPO_ROOT/vendor/bin/pint" --test "$@"

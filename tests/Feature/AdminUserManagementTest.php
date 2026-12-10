@@ -51,7 +51,7 @@ class AdminUserManagementTest extends TestCase
 
         Sanctum::actingAs($admin);
 
-        $response = $this->getJson('/api/admin/users?per_page=2');
+        $response = $this->getJson('/api/v1/admin/users?per_page=2');
 
         $response->assertStatus(200)
             ->assertJsonPath('success', true)
@@ -83,21 +83,21 @@ class AdminUserManagementTest extends TestCase
             $this->assertArrayNotHasKey('remember_token', $item);
         }
 
-        $searchResponse = $this->getJson('/api/admin/users?search=budi');
+        $searchResponse = $this->getJson('/api/v1/admin/users?search=budi');
         $searchResponse->assertStatus(200)
             ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.id', $activeMember->id);
 
-        $wildcardResponse = $this->getJson('/api/admin/users?search=%25');
+        $wildcardResponse = $this->getJson('/api/v1/admin/users?search=%25');
         $wildcardResponse->assertStatus(200)
             ->assertJsonPath('meta.total', 0);
 
-        $roleResponse = $this->getJson('/api/admin/users?role=admin');
+        $roleResponse = $this->getJson('/api/v1/admin/users?role=admin');
         $roleResponse->assertStatus(200)
             ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.id', $admin->id);
 
-        $statusResponse = $this->getJson('/api/admin/users?status=inactive');
+        $statusResponse = $this->getJson('/api/v1/admin/users?status=inactive');
         $statusResponse->assertStatus(200)
             ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.id', $inactiveMember->id);
@@ -108,17 +108,17 @@ class AdminUserManagementTest extends TestCase
         $member = $this->createUserWithRole('member');
         $target = $this->createUserWithRole('member');
 
-        $this->getJson('/api/admin/users')->assertStatus(401);
-        $this->patchJson("/api/admin/users/{$target->id}/role", ['role' => 'admin'])->assertStatus(401);
-        $this->patchJson("/api/admin/users/{$target->id}/status", ['is_active' => false])->assertStatus(401);
+        $this->getJson('/api/v1/admin/users')->assertStatus(401);
+        $this->patchJson("/api/v1/admin/users/{$target->id}/role", ['role' => 'admin'])->assertStatus(401);
+        $this->patchJson("/api/v1/admin/users/{$target->id}/status", ['is_active' => false])->assertStatus(401);
 
         Sanctum::actingAs($member);
 
-        $this->getJson('/api/admin/users')->assertStatus(403)->assertJsonPath('success', false);
-        $this->patchJson("/api/admin/users/{$target->id}/role", ['role' => 'admin'])
+        $this->getJson('/api/v1/admin/users')->assertStatus(403)->assertJsonPath('success', false);
+        $this->patchJson("/api/v1/admin/users/{$target->id}/role", ['role' => 'admin'])
             ->assertStatus(403)
             ->assertJsonPath('success', false);
-        $this->patchJson("/api/admin/users/{$target->id}/status", ['is_active' => false])
+        $this->patchJson("/api/v1/admin/users/{$target->id}/status", ['is_active' => false])
             ->assertStatus(403)
             ->assertJsonPath('success', false);
     }
@@ -131,20 +131,20 @@ class AdminUserManagementTest extends TestCase
 
         Sanctum::actingAs($adminA);
 
-        $this->patchJson("/api/admin/users/{$member->id}/role", ['role' => 'admin'])
+        $this->patchJson("/api/v1/admin/users/{$member->id}/role", ['role' => 'admin'])
             ->assertStatus(200)
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.roles.0', 'admin');
         $this->assertTrue($member->fresh()->hasRole('admin'));
 
-        $this->patchJson("/api/admin/users/{$adminA->id}/role", ['role' => 'member'])
+        $this->patchJson("/api/v1/admin/users/{$adminA->id}/role", ['role' => 'member'])
             ->assertStatus(422)
             ->assertJsonPath('success', false);
         $this->assertTrue($adminA->fresh()->hasRole('admin'));
 
-        $this->patchJson("/api/admin/users/{$member->id}/role", ['role' => 'member'])
+        $this->patchJson("/api/v1/admin/users/{$member->id}/role", ['role' => 'member'])
             ->assertStatus(200);
-        $this->patchJson("/api/admin/users/{$adminB->id}/role", ['role' => 'member'])
+        $this->patchJson("/api/v1/admin/users/{$adminB->id}/role", ['role' => 'member'])
             ->assertStatus(200);
 
         $this->assertTrue($adminA->fresh()->hasRole('admin'));
@@ -154,7 +154,7 @@ class AdminUserManagementTest extends TestCase
             'deactivated_at' => now(),
         ]);
 
-        $this->patchJson("/api/admin/users/{$inactiveAdmin->id}/role", ['role' => 'member'])
+        $this->patchJson("/api/v1/admin/users/{$inactiveAdmin->id}/role", ['role' => 'member'])
             ->assertStatus(200);
         $this->assertTrue($inactiveAdmin->fresh()->hasRole('member'));
     }
@@ -165,11 +165,11 @@ class AdminUserManagementTest extends TestCase
 
         Sanctum::actingAs($onlyAdmin);
 
-        $this->patchJson("/api/admin/users/{$onlyAdmin->id}/status", ['is_active' => false])
+        $this->patchJson("/api/v1/admin/users/{$onlyAdmin->id}/status", ['is_active' => false])
             ->assertStatus(422)
             ->assertJsonPath('success', false);
 
-        $this->patchJson("/api/admin/users/{$onlyAdmin->id}/role", ['role' => 'member'])
+        $this->patchJson("/api/v1/admin/users/{$onlyAdmin->id}/role", ['role' => 'member'])
             ->assertStatus(422)
             ->assertJsonPath('success', false);
 
@@ -199,7 +199,7 @@ class AdminUserManagementTest extends TestCase
         $adminToken = $admin->createToken('admin_session')->plainTextToken;
 
         $this->withHeaders(['Authorization' => 'Bearer '.$adminToken])
-            ->patchJson("/api/admin/users/{$member->id}/status", ['is_active' => false])
+            ->patchJson("/api/v1/admin/users/{$member->id}/status", ['is_active' => false])
             ->assertStatus(200)
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.is_active', false);
@@ -210,15 +210,15 @@ class AdminUserManagementTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         $this->withHeaders(['Authorization' => 'Bearer '.$memberToken])
-            ->getJson('/api/auth/me')
+            ->getJson('/api/v1/auth/me')
             ->assertStatus(401);
 
-        $this->postJson('/api/auth/login', [
+        $this->postJson('/api/v1/auth/login', [
             'email' => 'member.target@example.com',
             'password' => 'WrongPassword123!',
         ])->assertStatus(401);
 
-        $this->postJson('/api/auth/login', [
+        $this->postJson('/api/v1/auth/login', [
             'email' => 'member.target@example.com',
             'password' => 'Password123!',
         ])->assertStatus(403)->assertJsonPath('success', false);
@@ -247,12 +247,12 @@ class AdminUserManagementTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         $this->withHeaders(['Authorization' => 'Bearer '.$adminToken])
-            ->patchJson("/api/admin/users/{$member->id}/status", ['is_active' => true])
+            ->patchJson("/api/v1/admin/users/{$member->id}/status", ['is_active' => true])
             ->assertStatus(200)
             ->assertJsonPath('data.is_active', true)
             ->assertJsonPath('data.deactivated_at', null);
 
-        $this->postJson('/api/auth/login', [
+        $this->postJson('/api/v1/auth/login', [
             'email' => 'member.target@example.com',
             'password' => 'Password123!',
         ])->assertStatus(200)->assertJsonPath('success', true);
@@ -267,7 +267,7 @@ class AdminUserManagementTest extends TestCase
 
         Sanctum::actingAs($inactiveMember);
 
-        $this->getJson('/api/auth/me')
+        $this->getJson('/api/v1/auth/me')
             ->assertStatus(403)
             ->assertJsonPath('success', false);
     }
@@ -291,7 +291,7 @@ class AdminUserManagementTest extends TestCase
         Sanctum::actingAs($admin);
 
         $this->withHeaders(['X-Idempotency-Key' => (string) Str::uuid()])
-            ->postJson('/api/tasks', [
+            ->postJson('/api/v1/tasks', [
                 'project_id' => $project->id,
                 'title' => 'Tugas Baru',
                 'assigned_to' => $inactiveMember->id,
@@ -304,14 +304,14 @@ class AdminUserManagementTest extends TestCase
             'assigned_to' => $activeMember->id,
         ]);
 
-        $this->putJson("/api/tasks/{$otherTask->id}", [
+        $this->putJson("/api/v1/tasks/{$otherTask->id}", [
             'title' => 'Ganti Assignee Nonaktif',
             'assigned_to' => $inactiveMember->id,
         ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['assigned_to']);
 
-        $this->putJson("/api/tasks/{$existingTask->id}", [
+        $this->putJson("/api/v1/tasks/{$existingTask->id}", [
             'title' => 'Judul Tugas Historis Diubah',
             'assigned_to' => $inactiveMember->id,
         ])->assertStatus(200);

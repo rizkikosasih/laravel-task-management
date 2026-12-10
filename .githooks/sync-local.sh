@@ -1,6 +1,9 @@
 #!/usr/bin/env sh
 
-PREV_COMMIT="$1"
+REPO_ROOT=$(git rev-parse --show-toplevel) || exit 1
+cd "$REPO_ROOT" || exit 1
+
+PREV_COMMIT="${1:-}"
 if [ -z "$PREV_COMMIT" ]; then
   PREV_COMMIT="HEAD@{1}"
 fi
@@ -11,14 +14,26 @@ fi
 
 CHANGED_FILES=$(git diff --name-only "$PREV_COMMIT" HEAD)
 
-if echo "$CHANGED_FILES" | grep -qE '^composer\.(json|lock)$'; then
-  composer install --prefer-dist --no-interaction
+if printf '%s\n' "$CHANGED_FILES" | grep -qE '^composer\.(json|lock)$'; then
+  if command -v composer >/dev/null 2>&1; then
+    composer install --prefer-dist --no-interaction
+  else
+    printf '%s\n' 'Peringatan: perintah composer tidak ditemukan di PATH; sinkronisasi dependensi dilewati.' >&2
+  fi
 fi
 
-if echo "$CHANGED_FILES" | grep -qE '^database/migrations/'; then
-  php artisan migrate --ansi
+if printf '%s\n' "$CHANGED_FILES" | grep -qE '^database/migrations/'; then
+  if command -v php >/dev/null 2>&1; then
+    php artisan migrate --ansi
+  else
+    printf '%s\n' 'Peringatan: perintah php tidak ditemukan di PATH; migrasi basis data dilewati.' >&2
+  fi
 fi
 
-if echo "$CHANGED_FILES" | grep -qE '^(config/|routes/|\.env\.example)'; then
-  php artisan optimize:clear --ansi
+if printf '%s\n' "$CHANGED_FILES" | grep -qE '^(config/|routes/|\.env\.example)'; then
+  if command -v php >/dev/null 2>&1; then
+    php artisan optimize:clear --ansi
+  else
+    printf '%s\n' 'Peringatan: perintah php tidak ditemukan di PATH; pembersihan cache aplikasi dilewati.' >&2
+  fi
 fi

@@ -9,7 +9,7 @@ Menangani alur pengalihan, panggilan balik (*callback*), dan penautan akun pihak
 Mengarahkan klien ke halaman otorisasi penyedia pihak ketiga (`google` atau `github`).
 
 - **Metode:** `GET`
-- **Rute:** `/api/oauth/{provider}/redirect`
+- **Rute:** `/api/v1/oauth/{provider}/redirect`
 - **Parameter Rute:** `provider` (`google` atau `github`)
 - **Autentikasi:** Tidak
 - **Pembatasan Frekuensi:** 10 permintaan per menit
@@ -24,7 +24,7 @@ Mengarahkan peramban secara otomatis ke URL konsen penyedia terkait.
 Menangani respon pengalihan dari penyedia identitas dengan kode otorisasi, melakukan validasi profil, dan menautkan atau membuat entitas pengguna lokal.
 
 - **Metode:** `GET`
-- **Rute:** `/api/oauth/{provider}/callback`
+- **Rute:** `/api/v1/oauth/{provider}/callback`
 - **Parameter Rute:** `provider` (`google` atau `github`)
 - **Autentikasi:** Tidak
 
@@ -68,7 +68,7 @@ Menangani respon pengalihan dari penyedia identitas dengan kode otorisasi, melak
 Menautkan akun pihak ketiga tambahan ke akun pengguna lokal yang sedang aktif login.
 
 - **Metode:** `POST`
-- **Rute:** `/api/oauth/{provider}/link`
+- **Rute:** `/api/v1/oauth/{provider}/link`
 - **Parameter Rute:** `provider` (`google` atau `github`)
 - **Autentikasi:** Ya (`auth:sanctum`)
 

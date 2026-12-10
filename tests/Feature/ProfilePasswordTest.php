@@ -35,7 +35,7 @@ class ProfilePasswordTest extends TestCase
         $token = $user->createToken('primary_session')->plainTextToken;
 
         $response = $this->withHeaders(['Authorization' => 'Bearer '.$token])
-            ->putJson('/api/auth/profile', [
+            ->putJson('/api/v1/auth/profile', [
                 'name' => '  Budi Santoso  ',
                 'avatar_url' => 'https://cdn.example.com/avatars/budi.png',
             ]);
@@ -59,14 +59,14 @@ class ProfilePasswordTest extends TestCase
         $this->assertArrayNotHasKey('password', $response->json('data.user'));
 
         $meResponse = $this->withHeaders(['Authorization' => 'Bearer '.$token])
-            ->getJson('/api/auth/me');
+            ->getJson('/api/v1/auth/me');
 
         $meResponse->assertStatus(200)
             ->assertJsonPath('data.user.name', 'Budi Santoso')
             ->assertJsonPath('data.user.avatar_url', 'https://cdn.example.com/avatars/budi.png');
 
         $clearResponse = $this->withHeaders(['Authorization' => 'Bearer '.$token])
-            ->putJson('/api/auth/profile', [
+            ->putJson('/api/v1/auth/profile', [
                 'avatar_url' => null,
             ]);
 
@@ -83,7 +83,7 @@ class ProfilePasswordTest extends TestCase
 
         $firstFile = UploadedFile::fake()->image('first.png', 200, 200);
 
-        $firstResponse = $this->post('/api/auth/profile', [
+        $firstResponse = $this->post('/api/v1/auth/profile', [
             '_method' => 'PUT',
             'name' => 'Pengguna Berfoto',
             'avatar' => $firstFile,
@@ -99,7 +99,7 @@ class ProfilePasswordTest extends TestCase
 
         $secondFile = UploadedFile::fake()->image('second.jpg', 200, 200);
 
-        $secondResponse = $this->post('/api/auth/profile', [
+        $secondResponse = $this->post('/api/v1/auth/profile', [
             '_method' => 'PUT',
             'avatar' => $secondFile,
         ], ['Accept' => 'application/json']);
@@ -119,27 +119,27 @@ class ProfilePasswordTest extends TestCase
         $user = $this->createUserWithRole('member');
         Sanctum::actingAs($user);
 
-        $this->putJson('/api/auth/profile', [])
+        $this->putJson('/api/v1/auth/profile', [])
             ->assertStatus(422);
 
-        $this->putJson('/api/auth/profile', ['name' => '   '])
+        $this->putJson('/api/v1/auth/profile', ['name' => '   '])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['name']);
 
-        $this->putJson('/api/auth/profile', ['avatar_url' => 'javascript:alert(1)'])
+        $this->putJson('/api/v1/auth/profile', ['avatar_url' => 'javascript:alert(1)'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['avatar_url']);
 
-        $this->putJson('/api/auth/profile', ['avatar_url' => 'http://insecure.example.com/a.png'])
+        $this->putJson('/api/v1/auth/profile', ['avatar_url' => 'http://insecure.example.com/a.png'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['avatar_url']);
 
-        $this->putJson('/api/auth/profile', ['avatar_url' => 'data:image/png;base64,AAAA'])
+        $this->putJson('/api/v1/auth/profile', ['avatar_url' => 'data:image/png;base64,AAAA'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['avatar_url']);
 
         $invalidFile = UploadedFile::fake()->create('script.php', 10, 'application/x-httpd-php');
-        $this->post('/api/auth/profile', [
+        $this->post('/api/v1/auth/profile', [
             '_method' => 'PUT',
             'avatar' => $invalidFile,
         ], ['Accept' => 'application/json'])
@@ -147,7 +147,7 @@ class ProfilePasswordTest extends TestCase
             ->assertJsonValidationErrors(['avatar']);
 
         $validFile = UploadedFile::fake()->image('both.png', 100, 100);
-        $this->post('/api/auth/profile', [
+        $this->post('/api/v1/auth/profile', [
             '_method' => 'PUT',
             'avatar' => $validFile,
             'avatar_url' => 'https://example.com/pic.png',
@@ -168,7 +168,7 @@ class ProfilePasswordTest extends TestCase
         $otherToken = $user->createToken('other_device')->plainTextToken;
 
         $response = $this->withHeaders(['Authorization' => 'Bearer '.$currentToken])
-            ->putJson('/api/auth/password', [
+            ->putJson('/api/v1/auth/password', [
                 'current_password' => 'OldPass123!',
                 'password' => 'NewPass456@',
                 'password_confirmation' => 'NewPass456@',
@@ -182,13 +182,13 @@ class ProfilePasswordTest extends TestCase
         $this->assertTrue(Hash::check('NewPass456@', (string) $user->fresh()->password));
 
         $this->withHeaders(['Authorization' => 'Bearer '.$currentToken])
-            ->getJson('/api/auth/me')
+            ->getJson('/api/v1/auth/me')
             ->assertStatus(200);
 
         $this->app['auth']->forgetGuards();
 
         $this->withHeaders(['Authorization' => 'Bearer '.$otherToken])
-            ->getJson('/api/auth/me')
+            ->getJson('/api/v1/auth/me')
             ->assertStatus(401);
     }
 
@@ -202,24 +202,24 @@ class ProfilePasswordTest extends TestCase
 
         Sanctum::actingAs($linkedLocalUser);
 
-        $this->putJson('/api/auth/password', [
+        $this->putJson('/api/v1/auth/password', [
             'password' => 'NewPass456@',
             'password_confirmation' => 'NewPass456@',
         ])->assertStatus(422)->assertJsonValidationErrors(['current_password']);
 
-        $this->putJson('/api/auth/password', [
+        $this->putJson('/api/v1/auth/password', [
             'current_password' => 'WrongPass999!',
             'password' => 'NewPass456@',
             'password_confirmation' => 'NewPass456@',
         ])->assertStatus(422)->assertJsonValidationErrors(['current_password']);
 
-        $this->putJson('/api/auth/password', [
+        $this->putJson('/api/v1/auth/password', [
             'current_password' => 'OldPass123!',
             'password' => 'OldPass123!',
             'password_confirmation' => 'OldPass123!',
         ])->assertStatus(422)->assertJsonValidationErrors(['password']);
 
-        $this->putJson('/api/auth/password', [
+        $this->putJson('/api/v1/auth/password', [
             'current_password' => 'OldPass123!',
             'password' => 'weakpass123',
             'password_confirmation' => 'weakpass123',
@@ -235,7 +235,7 @@ class ProfilePasswordTest extends TestCase
             'has_local_password' => false,
         ]);
 
-        $this->postJson('/api/auth/login', [
+        $this->postJson('/api/v1/auth/login', [
             'email' => 'pure.oauth@example.com',
             'password' => 'AnyPass123!',
         ])->assertStatus(401);
@@ -244,7 +244,7 @@ class ProfilePasswordTest extends TestCase
         $otherToken = $oauthUser->createToken('secondary_session')->plainTextToken;
 
         $this->withHeaders(['Authorization' => 'Bearer '.$currentToken])
-            ->putJson('/api/auth/password', [
+            ->putJson('/api/v1/auth/password', [
                 'password' => 'InitialPass123!',
                 'password_confirmation' => 'InitialPass123!',
             ])
@@ -257,19 +257,19 @@ class ProfilePasswordTest extends TestCase
 
         $this->app['auth']->forgetGuards();
         $this->withHeaders(['Authorization' => 'Bearer '.$otherToken])
-            ->getJson('/api/auth/me')
+            ->getJson('/api/v1/auth/me')
             ->assertStatus(401);
 
         $this->app['auth']->forgetGuards();
         $this->withHeaders(['Authorization' => 'Bearer '.$currentToken])
-            ->putJson('/api/auth/password', [
+            ->putJson('/api/v1/auth/password', [
                 'password' => 'SecondPass456@',
                 'password_confirmation' => 'SecondPass456@',
             ])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['current_password']);
 
-        $this->postJson('/api/auth/login', [
+        $this->postJson('/api/v1/auth/login', [
             'email' => 'pure.oauth@example.com',
             'password' => 'InitialPass123!',
         ])->assertStatus(200)->assertJsonPath('success', true);
@@ -291,7 +291,7 @@ class ProfilePasswordTest extends TestCase
 
         for ($i = 0; $i < 10; $i++) {
             $this->withHeaders(['Authorization' => 'Bearer '.$tokenA])
-                ->putJson('/api/auth/password', [
+                ->putJson('/api/v1/auth/password', [
                     'current_password' => 'WrongPass123!',
                     'password' => 'NewPass456@',
                     'password_confirmation' => 'NewPass456@',
@@ -300,7 +300,7 @@ class ProfilePasswordTest extends TestCase
         }
 
         $this->withHeaders(['Authorization' => 'Bearer '.$tokenA])
-            ->putJson('/api/auth/password', [
+            ->putJson('/api/v1/auth/password', [
                 'current_password' => 'WrongPass123!',
                 'password' => 'NewPass456@',
                 'password_confirmation' => 'NewPass456@',
@@ -310,7 +310,7 @@ class ProfilePasswordTest extends TestCase
             ->assertJsonPath('success', false);
 
         $this->withHeaders(['Authorization' => 'Bearer '.$tokenB])
-            ->putJson('/api/auth/password', [
+            ->putJson('/api/v1/auth/password', [
                 'current_password' => 'OldPass123!',
                 'password' => 'NewPass456@',
                 'password_confirmation' => 'NewPass456@',

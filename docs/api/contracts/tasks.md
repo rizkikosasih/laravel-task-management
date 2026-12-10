@@ -9,7 +9,7 @@ Menangani pencatatan tugas, alokasi anggota, transisi status dengan kontrol konk
 Mengambil daftar tugas berdasarkan filter status, proyek, atau penerima pekerjaan.
 
 - **Metode:** `GET`
-- **Rute:** `/api/tasks`
+- **Rute:** `/api/v1/tasks`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `view task`
 - **Parameter Kueri:**
@@ -54,7 +54,7 @@ Mengambil daftar tugas berdasarkan filter status, proyek, atau penerima pekerjaa
 Mengambil data lengkap satu entitas tugas.
 
 - **Metode:** `GET`
-- **Rute:** `/api/tasks/{task}`
+- **Rute:** `/api/v1/tasks/{task}`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Otorisasi ABAC:** Admin bebas akses; Member hanya berhak melihat tugas yang ditugaskan ke dirinya (`task.assigned_to === user.id`).
 
@@ -84,7 +84,7 @@ Mengambil data lengkap satu entitas tugas.
 Menambahkan tugas di bawah proyek yang ditentukan.
 
 - **Metode:** `POST`
-- **Rute:** `/api/tasks`
+- **Rute:** `/api/v1/tasks`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `create task`
 - **Otorisasi ABAC:** Hanya pemilik inisiator proyek (`project.created_by === user.id`)
@@ -128,7 +128,7 @@ Menambahkan tugas di bawah proyek yang ditentukan.
 Mengubah informasi judul, deskripsi, penerima tugas, atau tenggat waktu.
 
 - **Metode:** `PUT`
-- **Rute:** `/api/tasks/{task}`
+- **Rute:** `/api/v1/tasks/{task}`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `update task detail`
 - **Otorisasi ABAC:** Hanya pemilik inisiator proyek induk (`task.project.created_by === user.id`)
@@ -165,7 +165,7 @@ Mengubah informasi judul, deskripsi, penerima tugas, atau tenggat waktu.
 Mengubah status alur kerja tugas (`todo`, `in_progress`, `done`) dengan penguncian baris data database.
 
 - **Metode:** `PATCH`
-- **Rute:** `/api/tasks/{task}/status`
+- **Rute:** `/api/v1/tasks/{task}/status`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `update task status`
 - **Otorisasi ABAC:** Pemilik proyek induk ATAU pengguna penerima tugas terkait (`user.id === task.assigned_to`)
@@ -198,7 +198,7 @@ Mengubah status alur kerja tugas (`todo`, `in_progress`, `done`) dengan pengunci
 Menghapus entitas tugas secara soft delete.
 
 - **Metode:** `DELETE`
-- **Rute:** `/api/tasks/{task}`
+- **Rute:** `/api/v1/tasks/{task}`
 - **Autentikasi:** Ya (`auth:sanctum`)
 - **Izin Diperlukan:** `delete task`
 - **Otorisasi ABAC:** Hanya pemilik inisiator proyek induk (`task.project.created_by === user.id`)

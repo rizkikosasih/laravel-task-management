@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 
-SH_SCRIPT="./.githooks/sync-local.sh"
+REPO_ROOT=$(git rev-parse --show-toplevel) || exit 1
+SH_SCRIPT="$REPO_ROOT/.githooks/sync-local.sh"
 
 if [ -f "$SH_SCRIPT" ]; then
   sh "$SH_SCRIPT" "ORIG_HEAD"
