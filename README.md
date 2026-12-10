@@ -9,7 +9,7 @@ Sistem manajemen tugas (Task Management) berbasis RESTful API yang dibangun deng
 ## Tumpukan Teknologi
 
 - **Framework**: Laravel 12
-- **Database**: SQLite (Lokal & Testing), MySQL (Produksi & Docker)
+- **Database**: SQLite (Lokal & Testing), MySQL 8.0, dan PostgreSQL 16 (Multi-Engine)
 - **Authentication**: Laravel Sanctum & Laravel Socialite (OAuth2)
 - **Authorization**: Spatie Laravel Permission & Laravel Policy
 - **Architecture**: Domain Service Layer & Eloquent ORM
@@ -45,6 +45,20 @@ php artisan key:generate
 ```bash
 php artisan migrate --seed
 ```
+
+Konfigurasi akun seeder (`SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_SECONDARY_ADMIN_NAME`, `SEED_SECONDARY_ADMIN_EMAIL`, `SEED_DEFAULT_PASSWORD`) dibaca melalui `config/seeder.php`. Apabila `SEED_ADMIN_PASSWORD` atau `SEED_DEFAULT_PASSWORD` dikosongkan pada `.env`, `UserSeeder` membangkitkan kata sandi acak yang memenuhi kebijakan kompleksitas (minimal 8 karakter berisi huruf, angka, dan simbol) lalu menampilkannya di keluaran terminal Artisan tanpa mencatat ke berkas log.
+
+- Menjalankan Layanan Docker (MySQL 8.0 Default atau Profil PostgreSQL 16)
+
+```bash
+docker compose up -d
+```
+
+```bash
+docker compose --profile pgsql up -d app web pgsql
+```
+
+Seluruh port kontainer terikat pada loopback `127.0.0.1` dan dapat disesuaikan lewat variabel lingkungan (`APP_PORT`, `DB_FORWARD_PORT`, `PGSQL_FORWARD_PORT`).
 
 - Helper IDE (Opsional)
 
@@ -281,26 +295,6 @@ GET /api/v1/tasks?status=todo&project_id=1&assigned_to=1&search=test&page=1&per_
 
 ---
 
-## Dokumentasi Arsitektur & Spesifikasi
-
-- [Product Requirement Document (PRD)](PRD.md)
-- [Architecture Decision Records (ADR)](docs/adr/)
-- [Entity Relationship Diagram & Skema Database](docs/database/ERD.md)
-- [Standarisasi API & Penanganan Galat](docs/api/STANDARDIZATION.md)
-- [Kontrak API Endpoint](docs/api/contracts/)
-- [Kamus Domain Bisnis (Glossary)](docs/GLOSSARY.md)
-- [Pelacakan Masalah Teknis (Known Issues)](docs/KNOWN_ISSUES.md)
-- [Pelacakan Tugas (Tasks Backlog)](docs/TASKS.md)
-- [Aktivitas Pengembang Harian (DEV_LOG)](DEV_LOG.md)
-
----
-
-## Struktur Database
-
-Lihat detail lengkap spesifikasi skema, relasi kardinalitas, dan indeks B-Tree pada [docs/database/ERD.md](docs/database/ERD.md).
-
----
-
 ## Struktur Folder
 
 ```
@@ -316,7 +310,8 @@ app/
  │    ├── ApiExceptionTransformer.php
  │    └── BusinessException.php
  ├── Helpers/
- │    └── ApiResponse.php
+ │    ├── ApiResponse.php
+ │    └── CaseInsensitiveSearch.php
  ├── Http/
  │    ├── Controllers/
  │    │     ├── AdminUserController.php

@@ -26,7 +26,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'avatar_url' => null,
             'email_verified_at' => now(),
-            'password' => (static::$password ??= Hash::make('secret123')),
+            'password' => (static::$password ??= Hash::make(Str::random(32))),
             'is_oauth_user' => false,
             'is_active' => true,
             'has_local_password' => true,

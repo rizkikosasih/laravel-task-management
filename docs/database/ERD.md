@@ -193,3 +193,18 @@ Menampung rekaman notifikasi in-app polimorfik untuk pengguna sistem.
 | `updated_at` | TIMESTAMP(6) | Waktu modifikasi terakhir |
 
 *Indeks:* Composite index `notifications_notifiable_created_id_idx` pada `(notifiable_type, notifiable_id, created_at, id)` dan `notifications_notifiable_read_created_id_idx` pada `(notifiable_type, notifiable_id, read_at, created_at, id)`.
+
+---
+
+## 3. Portabilitas Tipe Fisik dan Kueri Lintas Engine
+
+Aplikasi mendukung tiga driver basis data (`sqlite`, `mysql` 8.0, `pgsql` 16) dengan pemetaan skema dan strategi kueri sebagai berikut:
+
+| Kebutuhan Skema / Kueri | SQLite 3 | MySQL 8.0 | PostgreSQL 16 |
+| :--- | :--- | :--- | :--- |
+| UUID Notifikasi (`notifications.id`) | `VARCHAR` / `CHAR(36)` | `CHAR(36)` | Native `UUID` (16 byte) |
+| Payload Terstruktur (`oauth_providers.profile_data`) | `TEXT` (`json`) | `JSON` | `JSON` |
+| Stempel Waktu Presisi | `TEXT` / mikrodetik | `TIMESTAMP(6)` | `TIMESTAMP(6)` |
+| Pencarian Teks Tanpa Peka Huruf Besar/Kecil | `LOWER(col) LIKE ? ESCAPE '!'` | `LOWER(col) LIKE ? ESCAPE '!'` | `LOWER(col) LIKE ? ESCAPE '!'` |
+
+Seluruh pencarian kolom teks (`ProjectService`, `TaskService`, dan `AdminUserService`) dipusatkan pada helper `App\Helpers\CaseInsensitiveSearch` guna menormalkan huruf kecil sekaligus melakukan escape karakter wildcard `%`, `_`, dan `!`. Parameter rute numerik (`{project}`, `{task}`, `{comment}`, `{user}`) dikunci memakai `->whereNumber(...)` agar nilai non-numerik dikembalikan sebagai HTTP `404 Not Found`, bukan galat tipe `SQLSTATE[22P02]` pada PostgreSQL.

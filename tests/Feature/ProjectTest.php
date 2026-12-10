@@ -340,4 +340,75 @@ class ProjectTest extends TestCase
         $this->assertContains($projectWithTask->id, $projectIds);
         $this->assertNotContains($projectWithoutTask->id, $projectIds);
     }
+
+    public function test_project_search_is_case_insensitive_and_escapes_wildcards(): void
+    {
+        $admin = User::create([
+            'name' => 'Search Admin',
+            'email' => 'search-project-admin@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+        $admin->assignRole('admin');
+
+        $alphaProject = Project::create([
+            'name' => 'Proyek Alpha',
+            'description' => 'Case-insensitive test',
+            'created_by' => $admin->id,
+        ]);
+
+        $percentProject = Project::create([
+            'name' => 'Proyek 100% Target',
+            'description' => 'Percent wildcard test',
+            'created_by' => $admin->id,
+        ]);
+
+        $underscoreProject = Project::create([
+            'name' => 'Proyek_Khusus',
+            'description' => 'Underscore wildcard test',
+            'created_by' => $admin->id,
+        ]);
+
+        $token = $admin->createToken('search_token')->plainTextToken;
+
+        $alphaResponse = $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+        ])->getJson(route('projects.index', ['search' => 'alpha']));
+
+        $alphaResponse->assertStatus(200)
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $alphaProject->id);
+
+        $percentResponse = $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+        ])->getJson('/api/v1/projects?search=%25');
+
+        $percentResponse->assertStatus(200)
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $percentProject->id);
+
+        $underscoreResponse = $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+        ])->getJson('/api/v1/projects?search=_');
+
+        $underscoreResponse->assertStatus(200)
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.id', $underscoreProject->id);
+    }
+
+    public function test_non_numeric_project_route_parameter_returns_not_found(): void
+    {
+        $admin = User::create([
+            'name' => 'Route Constraint Admin',
+            'email' => 'route-project-admin@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+        $admin->assignRole('admin');
+
+        $token = $admin->createToken('route_token')->plainTextToken;
+
+        $this->withHeaders([
+            'Authorization' => 'Bearer '.$token,
+        ])->getJson('/api/v1/projects/bukan-angka')
+            ->assertStatus(404);
+    }
 }
